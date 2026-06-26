@@ -1,0 +1,187 @@
+<div class="page-container">
+  <div class="invoice-card">
+    <div class="header">
+      <h1>Sistema de Facturación</h1>
+      <p>Generación de facturación electronica</p>
+    </div>
+
+    <div class="company-box">
+      <div>
+        <h2>Comercial Sosa</h2>
+        <p>RUC: 1765467876001</p>
+        <p>Santo Domingo, Ecuador</p>
+      </div>
+
+      <div>
+        <p><strong>Teléfono:</strong> 0990100950</p>
+        <p><strong>Correo:</strong> comercial&#64;sosa.com</p>
+      </div>
+    </div>
+
+    <div class="content">
+      <h2>Datos del cliente</h2>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Cliente</label>
+          <input type="text" [(ngModel)]="factura.cliente" placeholder="Ingrese el nombre del cliente">
+        </div>
+
+        <div class="form-group">
+          <label>Cédula / RUC</label>
+          <input type="text" [(ngModel)]="factura.cedula" placeholder="Ingrese la cédula o RUC">
+        </div>
+
+        <div class="form-group">
+          <label>Correo</label>
+          <input type="email" [(ngModel)]="factura.correo" placeholder="cliente@correo.com">
+        </div>
+
+        <div class="form-group">
+          <label>Dirección</label>
+          <input type="text" [(ngModel)]="factura.direccion" placeholder="Dirección del cliente">
+        </div>
+
+        <div class="form-group">
+          <label>Forma de pago</label>
+          <select [(ngModel)]="factura.formaPago">
+            <option *ngFor="let forma of formasPago" [value]="forma">
+              {{ forma }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Estado</label>
+          <select [(ngModel)]="factura.estado">
+            <option *ngFor="let estado of estadosFactura" [value]="estado">
+              {{ estado }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Descuento (%)</label>
+          <input type="number" [(ngModel)]="factura.descuentoPorcentaje" min="0" max="100">
+        </div>
+
+        <div class="form-group">
+          <label>Observaciones</label>
+          <input type="text" [(ngModel)]="factura.observaciones" placeholder="Opcional">
+        </div>
+      </div>
+
+      <h2>Detalle de productos</h2>
+
+      <div class="detalle-header">
+        <span>Producto</span>
+        <span>Cantidad</span>
+        <span>Precio Unitario</span>
+        <span>Acción</span>
+      </div>
+
+      <div class="detalle-row" *ngFor="let item of factura.detalles; let i = index">
+        <input type="text" [(ngModel)]="item.producto" placeholder="Producto">
+        <input type="number" [(ngModel)]="item.cantidad" min="1" placeholder="Cantidad">
+        <input type="number" [(ngModel)]="item.precioUnitario" min="0" placeholder="Precio">
+
+        <button
+          class="btn-danger"
+          type="button"
+          (click)="eliminarProducto(i)"
+          *ngIf="factura.detalles.length > 1"
+        >
+          Eliminar
+        </button>
+      </div>
+
+      <button class="btn-secondary" type="button" (click)="agregarProducto()">
+        + Agregar producto
+      </button>
+
+      <div class="buttons">
+        <button class="btn-primary" type="button" (click)="guardarFactura()">
+          Guardar factura
+        </button>
+
+        <button class="btn-success" type="button" (click)="generarReportePDF()">
+          Generar reporte PDF
+        </button>
+
+        <button class="btn-print" type="button" (click)="imprimirFactura()">
+          Imprimir factura
+        </button>
+
+        <button class="btn-clean" type="button" (click)="limpiarFormulario()">
+          Limpiar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="invoice-card result-card" *ngIf="facturaGenerada" id="factura-imprimir">
+    <div class="result-header">
+      <h2>Factura generada correctamente</h2>
+      <p>Vista previa de la factura antes de generar el reporte PDF.</p>
+    </div>
+
+    <div class="preview-company">
+      <div>
+        <h2>Comercial Sosa</h2>
+        <p>RUC: 1765467876001</p>
+        <p>Santo Domingo, Ecuador</p>
+      </div>
+
+      <div>
+        <p><strong>Factura N°:</strong> {{ facturaGenerada.id }}</p>
+        <p><strong>Fecha:</strong> {{ facturaGenerada.fecha | date:'dd/MM/yyyy' }}</p>
+        <p><strong>Estado:</strong> {{ facturaGenerada.estado }}</p>
+      </div>
+    </div>
+
+    <div class="summary">
+      <h3>Datos del cliente</h3>
+
+      <div class="summary-grid">
+        <p><strong>Cliente:</strong> {{ facturaGenerada.cliente }}</p>
+        <p><strong>Cédula/RUC:</strong> {{ facturaGenerada.cedula }}</p>
+        <p><strong>Correo:</strong> {{ facturaGenerada.correo || 'No registrado' }}</p>
+        <p><strong>Dirección:</strong> {{ facturaGenerada.direccion }}</p>
+        <p><strong>Forma de pago:</strong> {{ facturaGenerada.formaPago }}</p>
+      </div>
+
+      <h3>Detalle</h3>
+
+      <table class="preview-table">
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio Unitario</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let item of facturaGenerada.detalles">
+            <td>{{ item.producto }}</td>
+            <td>{{ item.cantidad }}</td>
+            <td>${{ item.precioUnitario | number:'1.2-2' }}</td>
+            <td>${{ item.cantidad * item.precioUnitario | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="totals">
+        <p><strong>Subtotal:</strong> ${{ facturaGenerada.subtotal | number:'1.2-2' }}</p>
+        <p><strong>Descuento {{ facturaGenerada.descuentoPorcentaje }}%:</strong> ${{ facturaGenerada.descuentoValor | number:'1.2-2' }}</p>
+        <p><strong>IVA 15%:</strong> ${{ facturaGenerada.iva | number:'1.2-2' }}</p>
+        <p class="total-final"><strong>Total:</strong> ${{ facturaGenerada.total | number:'1.2-2' }}</p>
+      </div>
+
+      <p class="observaciones">
+        <strong>Observaciones:</strong> {{ facturaGenerada.observaciones || 'Sin observaciones' }}
+      </p>
+    </div>
+  </div>
+</div>
